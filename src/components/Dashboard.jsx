@@ -63,8 +63,8 @@ const Dashboard = () => {
       try {
         setLoading(true);
         const [statsResponse, leaderboardResponse] = await Promise.all([
-          axios.get('http://localhost:2224/auth/fetchstatics', { withCredentials: true }),
-          axios.get('http://localhost:2224/auth/fetchalluserorders', { withCredentials: true })
+          axios.get('https://roofingadminfrontend.onrender.com/auth/fetchstatics', { withCredentials: true }),
+          axios.get('https://roofingadminfrontend.onrender.com/auth/fetchalluserorders', { withCredentials: true })
         ]);
         
         const apiData = statsResponse.data.data;
