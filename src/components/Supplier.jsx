@@ -31,7 +31,7 @@ const SupplierEmailScreen = () => {
           return;
         }
 
-        const response = await axios.get(`http://localhost:2224/auth/fetchallsuppliers/${userId}`,{withCredentials:true});
+        const response = await axios.get(`https://roofingadminbackend.onrender.com/auth/fetchallsuppliers/${userId}`,{withCredentials:true});
         const { suppliers, TotalOrders, TotalUser, TotalTeammates } = response.data || {};
 
         setTotalOrders(TotalOrders || 0);
@@ -141,7 +141,7 @@ const SupplierEmailScreen = () => {
         return;
       }
 
-      const response = await axios.delete(`http://localhost:2224/auth/deletesupplier/${userId}/${supplierToDelete._id}`);
+      const response = await axios.delete(`https://roofingadminbackend.onrender.com/auth/deletesupplier/${userId}/${supplierToDelete._id}`);
       if (response.status === 200) {
         showToastMessage('Supplier deleted successfully');
         setSuppliersData(prev => prev.filter(supplier => supplier._id !== supplierToDelete._id));

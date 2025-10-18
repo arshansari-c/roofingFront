@@ -56,8 +56,6 @@ const Dashboard = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeTab, setActiveTab] = useState('overview');
   const [exporting, setExporting] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState(null);
 
   // Enhanced data fetching with new API structure
   useEffect(() => {
@@ -145,7 +143,7 @@ const Dashboard = () => {
     setStatsData({
       users: { total: 1247, change: '+12.5%', trend: 'up', description: 'Total Partners', icon: '👥' },
       projects: { total: 89, change: '+8.2%', trend: 'up', description: 'Active Projects', icon: '📊' },
-      orders: { total: 342, change: '-3.1%', trend: 'down', description: 'Total orders', icon: '📦' },
+      orders: { total: 342, change: '-3.1%', trend: 'down', description: 'Total Orders', icon: '📦' },
       suppliers: { total: 45, change: '+18.3%', trend: 'up', description: 'Total Suppliers', icon: '🏢' },
       admins: { total: 5, change: '+0%', trend: 'up', description: 'Total Admins', icon: '👑' },
       teammates: { total: 28, change: '+5.2%', trend: 'up', description: 'Team Members', icon: '👨‍💼' }
@@ -258,7 +256,7 @@ const Dashboard = () => {
       // Prepare team members data for export
       const teamExportData = teamMembers.map(member => ({
         'Rank': member.rank,
-        'Name': member.username,
+        'Name': member.name,
         'Email': member.email,
         'Role': member.role,
         'Total Orders': member.projects,
@@ -348,16 +346,6 @@ const Dashboard = () => {
       case 'pending': return '#ef4444';
       default: return '#6b7280';
     }
-  };
-
-  const openOrderModal = (order) => {
-    setSelectedOrder(order);
-    setShowModal(true);
-  };
-
-  const closeOrderModal = () => {
-    setShowModal(false);
-    setSelectedOrder(null);
   };
 
   if (loading) {
@@ -567,11 +555,7 @@ const Dashboard = () => {
                               📄
                             </button>
                           )}
-                          <button 
-                            className="icon-btn view-btn" 
-                            onClick={() => openOrderModal(order)}
-                            title="View Details"
-                          >
+                          <button className="icon-btn view-btn" title="View Details">
                             👁️
                           </button>
                         </div>
@@ -686,7 +670,14 @@ const Dashboard = () => {
                   <div className="action-icon">👨‍💼</div>
                   <span className="action-label">Teammates</span>
                 </button>
-             
+                <button className="action-card" onClick={() => navigate('/analytics')}>
+                  <div className="action-icon">📊</div>
+                  <span className="action-label">Analytics</span>
+                </button>
+                <button className="action-card" onClick={() => navigate('/settings')}>
+                  <div className="action-icon">⚙️</div>
+                  <span className="action-label">Settings</span>
+                </button>
               </div>
             </div>
           </div>
@@ -696,91 +687,6 @@ const Dashboard = () => {
         {showToast && (
           <div className="toast success">
             {toastMessage}
-          </div>
-        )}
-
-        {/* Order Details Modal */}
-        {showModal && selectedOrder && (
-          <div className="modal-overlay" onClick={closeOrderModal}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-              <div className="modal-header">
-                <h2 className="modal-title">Order Details</h2>
-                <button className="modal-close" onClick={closeOrderModal}>×</button>
-              </div>
-              <div className="modal-body">
-                <div className="order-section">
-                  <h3 className="section-title">Order Information</h3>
-                  <div className="detail-grid">
-                    <div className="detail-item">
-                      <span className="detail-label">Order ID:</span>
-                      <span className="detail-value">{selectedOrder.id}</span>
-                    </div>
-                    <div className="detail-item">
-                      <span className="detail-label">Reference:</span>
-                      <span className="detail-value">{selectedOrder.reference}</span>
-                    </div>
-                    <div className="detail-item">
-                      <span className="detail-label">Status:</span>
-                      <span className="detail-value status-badge" style={{ 
-                        backgroundColor: `${getStatusColor(selectedOrder.status)}20`, 
-                        color: getStatusColor(selectedOrder.status),
-                        border: `1px solid ${getStatusColor(selectedOrder.status)}40`
-                      }}>
-                        {selectedOrder.status}
-                      </span>
-                    </div>
-                    <div className="detail-item">
-                      <span className="detail-label">Date:</span>
-                      <span className="detail-value">{selectedOrder.date}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="order-section">
-                  <h3 className="section-title">Customer Information</h3>
-                  <div className="detail-grid">
-                    <div className="detail-item">
-                      <span className="detail-label">Email:</span>
-                      <span className="detail-value">{selectedOrder.userEmail}</span>
-                    </div>
-                    <div className="detail-item">
-                      <span className="detail-label">Contact:</span>
-                      <span className="detail-value">{selectedOrder.contact}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="order-section">
-                  <h3 className="section-title">Delivery & Pickup</h3>
-                  <div className="detail-grid">
-                    <div className="detail-item full-width">
-                      <span className="detail-label">Delivery Address:</span>
-                      <span className="detail-value">{selectedOrder.delivery}</span>
-                    </div>
-                    <div className="detail-item full-width">
-                      <span className="detail-label">Pickup Notes:</span>
-                      <span className="detail-value">{selectedOrder.pickup}</span>
-                    </div>
-                  </div>
-                </div>
-                {selectedOrder.pdfUrl && (
-                  <div className="order-section">
-                    <h3 className="section-title">Documents</h3>
-                    <div className="detail-grid">
-                      <div className="detail-item full-width">
-                        <span className="detail-label">PDF Document:</span>
-                        <a href={selectedOrder.pdfUrl} target="_blank" rel="noopener noreferrer" className="pdf-link">
-                          View/Download PDF
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="modal-footer">
-                <button className="btn-secondary" onClick={closeOrderModal}>
-                  Close
-                </button>
-              </div>
-            </div>
           </div>
         )}
       </div>
@@ -1466,154 +1372,6 @@ const Dashboard = () => {
           border-left: 4px solid #22c55e;
         }
 
-        /* Modal Styles */
-        .modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(0, 0, 0, 0.8);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 2000;
-          animation: fadeIn 0.3s ease-out;
-        }
-
-        .modal-content {
-          background: #1a1a1a;
-          border: 1px solid #333333;
-          border-radius: 16px;
-          width: 90%;
-          max-width: 600px;
-          max-height: 90vh;
-          overflow-y: auto;
-          animation: slideInUp 0.3s ease-out;
-        }
-
-        .modal-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 1.5rem;
-          border-bottom: 1px solid #333333;
-        }
-
-        .modal-title {
-          margin: 0;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: #ffffff;
-        }
-
-        .modal-close {
-          background: none;
-          border: none;
-          font-size: 1.5rem;
-          color: #888888;
-          cursor: pointer;
-          padding: 0;
-          width: 30px;
-          height: 30px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 50%;
-          transition: all 0.2s ease;
-        }
-
-        .modal-close:hover {
-          background: #333333;
-          color: #ffffff;
-        }
-
-        .modal-body {
-          padding: 1.5rem;
-        }
-
-        .order-section {
-          margin-bottom: 2rem;
-        }
-
-        .section-title {
-          font-size: 1.25rem;
-          font-weight: 600;
-          color: #ffffff;
-          margin-bottom: 1rem;
-          padding-bottom: 0.5rem;
-          border-bottom: 1px solid #333333;
-        }
-
-        .detail-grid {
-          display: grid;
-          gap: 1rem;
-        }
-
-        .detail-item {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 0.75rem;
-          background: #000000;
-          border: 1px solid #333333;
-          border-radius: 8px;
-        }
-
-        .detail-item.full-width {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 0.25rem;
-        }
-
-        .detail-label {
-          font-size: 0.875rem;
-          color: #888888;
-          font-weight: 500;
-        }
-
-        .detail-value {
-          font-size: 0.875rem;
-          color: #ffffff;
-          font-weight: 500;
-          text-align: right;
-        }
-
-        .pdf-link {
-          color: #6366f1;
-          text-decoration: none;
-          font-weight: 500;
-        }
-
-        .pdf-link:hover {
-          text-decoration: underline;
-          color: #4f46e5;
-        }
-
-        .modal-footer {
-          display: flex;
-          justify-content: flex-end;
-          padding: 1.5rem;
-          border-top: 1px solid #333333;
-          gap: 1rem;
-        }
-
-        .btn-secondary {
-          padding: 0.75rem 1.5rem;
-          background: #333333;
-          color: #ffffff;
-          border: 1px solid #555555;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          font-weight: 500;
-        }
-
-        .btn-secondary:hover {
-          background: #444444;
-          border-color: #666666;
-        }
-
         /* Animations */
         @keyframes slideInDown {
           from {
@@ -1722,20 +1480,6 @@ const Dashboard = () => {
           .modern-table th,
           .modern-table td {
             padding: 0.5rem;
-          }
-
-          .modal-content {
-            width: 95%;
-          }
-
-          .detail-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .detail-item {
-            flex-direction: column;
-            align-items: flex-start;
-            text-align: left;
           }
         }
 

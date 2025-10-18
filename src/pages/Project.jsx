@@ -23,7 +23,7 @@ const UserTeammateScreen = () => {
           return;
         }
 
-        const response = await axios.get(`http://localhost:2224/auth/fetchuserteammates/${userId}`);
+        const response = await axios.get(`https://roofingadminbackend.onrender.com/auth/fetchuserteammates/${userId}`);
         const { data, success, message, TotalUsers, TotalProject, TotalOrders } = response.data;
         
         if (success) {

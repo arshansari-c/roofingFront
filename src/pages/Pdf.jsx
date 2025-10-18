@@ -27,7 +27,7 @@ const UserPdfsScreen = () => {
           return;
         }
 
-        const response = await axios.get(`http://localhost:2224/auth/fetchuserpdfs/${userId}`);
+        const response = await axios.get(`https://roofingadminbackend.onrender.com/auth/fetchuserpdfs/${userId}`);
         const { data, TotalUser, TotalProjects, TotalOrders } = response.data;
 
         // Calculate total PDFs

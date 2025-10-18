@@ -22,7 +22,7 @@ const UsersScreen = () => {
 
   const fetchUsers = async () => {
     try {
-      const response = await axios.get('http://localhost:2224/auth/allusersfetch', { withCredentials: true });
+      const response = await axios.get('https://roofingadminbackend.onrender.com/auth/allusersfetch', { withCredentials: true });
       setUsersData(response.data.users || []);
     } catch (error) {
       console.error('Error fetching users:', error);
@@ -160,7 +160,7 @@ const UsersScreen = () => {
           console.error('No admin user ID found');
           return;
         }
-        const response = await axios.delete(`http://localhost:2224/auth/deleteusers/${adminUserId}/${userToDelete}`, { withCredentials: true });
+        const response = await axios.delete(`https://roofingadminbackend.onrender.com/auth/deleteusers/${adminUserId}/${userToDelete}`, { withCredentials: true });
         if (response.status === 200) {
           setShowDeleteToast(true);
           setTimeout(() => setShowDeleteToast(false), 2000);
@@ -203,7 +203,7 @@ const UsersScreen = () => {
         console.error('No admin user ID found');
         return;
       }
-      const response = await axios.put(`http://localhost:2224/auth/updateusers/${adminUserId}/${userToEdit._id}`, updateData, { withCredentials: true });
+      const response = await axios.put(`https://roofingadminbackend.onrender.com/auth/updateusers/${adminUserId}/${userToEdit._id}`, updateData, { withCredentials: true });
       if (response.status === 200) {
         setShowUpdateToast(true);
         setTimeout(() => setShowUpdateToast(false), 2000);

@@ -33,7 +33,7 @@ const OrdersScreen = () => {
           return;
         }
 
-        const response = await axios.get(`http://localhost:2224/auth/getalluserorders/${userId}`);
+        const response = await axios.get(`https://roofingadminbackend.onrender.com/auth/getalluserorders/${userId}`);
         const { findOrders, findUsers, findSuppliers, findProject } = response.data || {};
         const orders = findOrders || [];
 
@@ -151,7 +151,7 @@ const OrdersScreen = () => {
         return;
       }
 
-      const response = await axios.delete(`http://localhost:2224/auth/deleteorder/${userId}/${orderToDelete._id}`);
+      const response = await axios.delete(`https://roofingadminbackend.onrender.com/auth/deleteorder/${userId}/${orderToDelete._id}`);
       if (response.status === 200) {
         showToastMessage('Order deleted successfully');
         setOrdersData(prev => prev.filter(order => order._id !== orderToDelete._id));

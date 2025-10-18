@@ -10,12 +10,15 @@ const CommercialRoofersLogin = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     try {
-      const response = await axios.post('http://localhost:2224/auth/adminlogin', { email, password },{withCredentials:true});
+      setLoading(true);
+      const response = await axios.post('https://roofingadminbackend.onrender.com/auth/adminlogin', { email, password },{withCredentials:true});
       if (response.status === 200) {
         const authData = {
           userId: response.data.userId,
@@ -43,6 +46,8 @@ const CommercialRoofersLogin = () => {
       setToastMessage(errorMsg);
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -84,6 +89,7 @@ const CommercialRoofersLogin = () => {
                     placeholder="your.email@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    disabled={loading}
                   />
                 </div>
               </div>
@@ -104,8 +110,9 @@ const CommercialRoofersLogin = () => {
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    disabled={loading}
                   />
-                  <div className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
+                  <div className="password-toggle" onClick={() => !loading && setShowPassword(!showPassword)}>
                     <svg className="input-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                       <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -122,7 +129,7 @@ const CommercialRoofersLogin = () => {
                   <input
                     type="checkbox"
                     checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
+                    onChange={(e) => !loading && setRememberMe(e.target.checked)}
                     className="checkbox-input"
                   />
                   <span className="checkbox-custom"></span>
@@ -134,12 +141,21 @@ const CommercialRoofersLogin = () => {
             </div>
 
             <div className="button-group">
-              <button type="submit" className="login-button">
-                <span>Sign In to Dashboard</span>
-                <svg className="button-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M12 5L19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+              <button type="submit" className="login-button" disabled={loading}>
+                {loading ? (
+                  <>
+                    <div className="spinner"></div>
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In to Dashboard</span>
+                    <svg className="button-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M12 5L19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </>
+                )}
               </button>
             </div>
 
@@ -330,6 +346,11 @@ const CommercialRoofersLogin = () => {
           transform: translateY(-1px);
         }
 
+        .input-field:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
         .input-field::placeholder {
           color: #999999;
         }
@@ -422,18 +443,38 @@ const CommercialRoofersLogin = () => {
           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
         }
 
-        .login-button:hover {
+        .login-button:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+          transform: none;
+        }
+
+        .login-button:hover:not(:disabled) {
           transform: translateY(-2px);
           box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.3);
         }
 
-        .login-button:active {
+        .login-button:active:not(:disabled) {
           transform: translateY(0);
         }
 
         .button-icon {
           width: 1.25rem;
           height: 1.25rem;
+        }
+
+        .spinner {
+          width: 1rem;
+          height: 1rem;
+          border: 2px solid #000000;
+          border-top: 2px solid transparent;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
         }
 
         .signup-section {
